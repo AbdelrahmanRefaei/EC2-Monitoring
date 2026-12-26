@@ -11,10 +11,10 @@ variable "tags"{
     description="Tags"
 }
 variable "instance_type"{
-    type="string"
+    type=string
     description="Instance Type"
 }
 variable "public_key"{
-    type="string"
+    type=string
     description="Public key"
 }

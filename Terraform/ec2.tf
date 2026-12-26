@@ -8,18 +8,22 @@ resource "aws_key_pair" "ec2_key" {
   public_key = var.public_key
 }
 
+
 resource "aws_instance" "this" {
   ami           = var.ec2_ami
   instance_type = var.instance_type
+
   key_name = aws_key_pair.ec2_key.key_name
 
   iam_instance_profile = aws_iam_instance_profile.ec2_profile.name
-  tags = merge(
-    var.tags,
-  {
-    "Name" = "${var.name_prefix}-ec2"
-  }
-  )
+
+  vpc_security_group_ids = [
+    aws_security_group.ec2_sg.id
+  ]
+
+  tags = merge(var.tags, {
+    Name = "${var.name_prefix}-ec2"
+  })
 }
 resource "aws_iam_role" "ec2_role" {
   name = "ec2_role"
@@ -91,22 +95,5 @@ resource "aws_security_group" "ec2_sg" {
 
   tags = merge(var.tags, {
     Name = "${var.name_prefix}-ec2-sg"
-  })
-}
-
-resource "aws_instance" "this" {
-  ami           = var.ec2_ami
-  instance_type = var.instance_type
-
-  key_name = aws_key_pair.ec2_key.key_name
-
-  iam_instance_profile = aws_iam_instance_profile.ec2_profile.name
-
-  vpc_security_group_ids = [
-    aws_security_group.ec2_sg.id
-  ]
-
-  tags = merge(var.tags, {
-    Name = "${var.name_prefix}-ec2"
   })
 }
