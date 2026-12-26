@@ -94,9 +94,6 @@ resource "aws_security_group" "ec2_sg" {
   })
 }
 
-Important: 0.0.0.0/0 allows SSH connections from anywhere. It's acceptable only as a temporary testing measure, not a production configuration.
-2. Attach the Security Group to EC2
-Modify your existing EC2 resource:
 resource "aws_instance" "this" {
   ami           = var.ec2_ami
   instance_type = var.instance_type

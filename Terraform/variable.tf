@@ -10,11 +10,11 @@ variable "tags"{
     type=map(string)
     description="Tags"
 }
-varaible "instance_type"{
+variable "instance_type"{
     type="string"
     description="Instance Type"
 }
-varaible "public_key"{
+variable "public_key"{
     type="string"
     description="Public key"
 }
