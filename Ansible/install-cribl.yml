@@ -1,0 +1,17 @@
+---
+- name: Install and configure Cribl Edge
+  hosts: cribl_servers
+  become: yes
+
+  tasks:
+
+    - name: Check EC2 connectivity
+      ping:
+
+    - name: Display hostname
+      command: hostname
+      register: hostname_output
+
+    - name: Print hostname
+      debug:
+        msg: "{{ hostname_output.stdout }}"
