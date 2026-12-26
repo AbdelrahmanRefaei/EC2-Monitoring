@@ -50,7 +50,7 @@
         group: cribl
         recurse: yes
         
-        - name: Enable Cribl Edge service
+    - name: Enable Cribl Edge service
       command: /opt/cribl-edge/bin/cribl boot-start enable -m systemd -u cribl
       args:
         creates: /etc/systemd/system/cribl-edge.service
