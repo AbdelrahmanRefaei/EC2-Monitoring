@@ -35,7 +35,21 @@
 
     - name: Configure Cribl Edge standalone mode
       command: /opt/cribl-edge/bin/cribl mode-edge -H 0.0.0.0 -p 9420
+    
+    - name: Create Cribl service user
+      user:
+        name: cribl
+        system: yes
+        shell: /usr/sbin/nologin
+        create_home: no
 
+    - name: Set Cribl directory ownership
+      file:
+        path: /opt/cribl-edge
+        owner: cribl
+        group: cribl
+        recurse: yes
+        
     - name: Enable Cribl Edge service
       command: /opt/cribl-edge/bin/cribl boot-start enable -m systemd -u cribl
 
