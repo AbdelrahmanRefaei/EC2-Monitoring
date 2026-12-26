@@ -85,7 +85,13 @@ resource "aws_security_group" "ec2_sg" {
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
-
+  ingress {
+    description = "Cribl Edge Web Interface"
+    from_port   = 9420
+    to_port     = 9420
+    protocol    = "tcp"
+    cidr_blocks = ["104.28.213.5/32"]
+  }
   egress {
     from_port   = 0
     to_port     = 0

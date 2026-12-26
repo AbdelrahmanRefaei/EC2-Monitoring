@@ -3,15 +3,61 @@
   hosts: cribl_servers
   become: yes
 
+  vars:
+    cribl_install_dir: /opt/cribl-edge
+    cribl_archive: /tmp/cribl-edge.tgz
+    cribl_download_url: "curl -Lso - $(curl https://cdn.cribl.io/dl/latest-x64) | tar zxv"
+
   tasks:
 
     - name: Check EC2 connectivity
       ping:
 
-    - name: Display hostname
-      command: hostname
-      register: hostname_output
+    - name: Install required packages
+      apt:
+        name:
+          - curl
+          - tar
+        state: present
+        update_cache: yes
 
-    - name: Print hostname
+    - name: Download Cribl Edge
+      get_url:
+        url: "{{ cribl_download_url }}"
+        dest: "{{ cribl_archive }}"
+        mode: '0644'
+
+    - name: Create installation directory
+      file:
+        path: /opt
+        state: directory
+
+    - name: Extract Cribl Edge
+      unarchive:
+        src: "{{ cribl_archive }}"
+        dest: /opt
+        remote_src: yes
+        creates: /opt/cribl
+
+    - name: Rename Cribl directory
+      command: mv /opt/cribl /opt/cribl-edge
+      args:
+        creates: /opt/cribl-edge
+
+    - name: Configure Cribl Edge standalone mode
+      command: /opt/cribl-edge/bin/cribl mode-edge -H 0.0.0.0 -p 9420
+      args:
+        creates: /opt/cribl-edge/local/cribl/cribl.yml
+
+    - name: Enable Cribl Edge service
+      command: /opt/cribl-edge/bin/cribl boot-start enable -m systemd -u cribl
+
+    - name: Start Cribl Edge
+      systemd:
+        name: cribl-edge
+        state: restarted
+        enabled: yes
+
+    - name: Display Cribl Edge URL
       debug:
-        msg: "{{ hostname_output.stdout }}"
+        msg: "Cribl Edge URL: http://{{ ansible_host }}:9420"
