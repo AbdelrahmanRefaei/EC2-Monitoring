@@ -110,4 +110,3 @@ jobs:
             Ansible/install-cribl.yml \
             --private-key ~/.ssh/ec2-key \
             -e "ansible_ssh_common_args='-o StrictHostKeyChecking=no'"
-```
