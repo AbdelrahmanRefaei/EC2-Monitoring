@@ -50,15 +50,31 @@
         group: cribl
         recurse: yes
         
-    - name: Enable Cribl Edge service
+        - name: Enable Cribl Edge service
       command: /opt/cribl-edge/bin/cribl boot-start enable -m systemd -u cribl
+      args:
+        creates: /etc/systemd/system/cribl-edge.service
 
-    - name: Restart Cribl Edge
+    - name: Reload systemd
+      systemd:
+        daemon_reload: yes
+
+    - name: Enable and start Cribl Edge
       systemd:
         name: cribl-edge
-        state: restarted
+        state: started
         enabled: yes
-        daemon_reload: yes
+
+    - name: Check Cribl Edge status
+      command: systemctl is-active cribl-edge
+      register: cribl_status
+      changed_when: false
+
+    - name: Display Cribl Edge URL
+      debug:
+        msg:
+          - "Cribl Status: {{ cribl_status.stdout }}"
+          - "Cribl URL: http://{{ ansible_host }}:9420"
 
     - name: Display Cribl Edge URL
       debug:
