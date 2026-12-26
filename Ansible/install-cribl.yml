@@ -5,8 +5,6 @@
 
   vars:
     cribl_install_dir: /opt/cribl-edge
-    cribl_archive: /tmp/cribl-edge.tgz
-    cribl_download_url: "curl -Lso - $(curl https://cdn.cribl.io/dl/latest-x64) | tar zxv"
 
   tasks:
 
@@ -21,23 +19,14 @@
         state: present
         update_cache: yes
 
-    - name: Download Cribl Edge
-      get_url:
-        url: "{{ cribl_download_url }}"
-        dest: "{{ cribl_archive }}"
-        mode: '0644'
-
-    - name: Create installation directory
-      file:
-        path: /opt
-        state: directory
-
-    - name: Extract Cribl Edge
-      unarchive:
-        src: "{{ cribl_archive }}"
-        dest: /opt
-        remote_src: yes
+    - name: Download and extract Cribl Edge
+      shell: |
+        set -o pipefail
+        curl -Lso - "$(curl -fsSL https://cdn.cribl.io/dl/latest-x64)" | tar zxv
+      args:
+        chdir: /opt
         creates: /opt/cribl
+        executable: /bin/bash
 
     - name: Rename Cribl directory
       command: mv /opt/cribl /opt/cribl-edge
@@ -46,17 +35,16 @@
 
     - name: Configure Cribl Edge standalone mode
       command: /opt/cribl-edge/bin/cribl mode-edge -H 0.0.0.0 -p 9420
-      args:
-        creates: /opt/cribl-edge/local/cribl/cribl.yml
 
     - name: Enable Cribl Edge service
       command: /opt/cribl-edge/bin/cribl boot-start enable -m systemd -u cribl
 
-    - name: Start Cribl Edge
+    - name: Restart Cribl Edge
       systemd:
         name: cribl-edge
         state: restarted
         enabled: yes
+        daemon_reload: yes
 
     - name: Display Cribl Edge URL
       debug:
