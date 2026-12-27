@@ -66,7 +66,7 @@
         enabled: yes
 
     - name: Check Cribl Edge status
-      command: systemctl is-active cribl-edge
+      ansible.builtin.command: systemctl is-active cribl-edge
       register: cribl_status
       changed_when: false
 
