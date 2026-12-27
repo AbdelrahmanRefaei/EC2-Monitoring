@@ -44,7 +44,7 @@ resource "aws_iam_role" "ec2_role" {
  tags = merge(
     var.tags,
   {
-    "Name" = "${var.name_prefix}-ec2_role"
+    name = "${var.name_prefix}-ec2-role"
   }
   )
 }
@@ -83,7 +83,7 @@ resource "aws_security_group" "ec2_sg" {
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = ["104.28.213.2/32"]
   }
   ingress {
     description = "Cribl Edge Web Interface"
