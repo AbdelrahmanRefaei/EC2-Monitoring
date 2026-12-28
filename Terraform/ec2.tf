@@ -16,7 +16,23 @@ resource "aws_instance" "this" {
   key_name = aws_key_pair.ec2_key.key_name
 
   iam_instance_profile = aws_iam_instance_profile.ec2_profile.name
+  root_block_device {
+      volume_size           = 8
+      volume_type           = "gp3"
+      delete_on_termination = true
+      encrypted             = true
+    }
 
+  # Additional 20 GB volume (for Cribl staging / auto-logs)
+  ebs_block_device {
+    device_name           = "/dev/xvdf" # AWS maps to /dev/nvme1n1 on Nitro
+    volume_size           = 20
+    volume_type           = "gp3"
+    iops                  = 3000
+    throughput            = 125
+    delete_on_termination = true
+    encrypted             = true
+  }
   vpc_security_group_ids = [
     aws_security_group.ec2_sg.id
   ]
