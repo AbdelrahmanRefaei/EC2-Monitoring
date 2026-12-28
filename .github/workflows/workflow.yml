@@ -55,60 +55,63 @@ jobs:
         run: terraform apply -var-file="values.tfvars" -auto-approve
         working-directory: ./Terraform
 
-
-      - name: Get EC2 Public IP
-        id: get_ip
-        run: |
-          echo "ec2_ip=$(terraform output -raw ec2_public_ip)" >> $GITHUB_OUTPUT
+      - name: Terraform 
+        run: terraform destroy -var-file="values.tfvars" -auto-approve
         working-directory: ./Terraform
 
-  Ansible:
-    name: Configure EC2 with Ansible
-    needs: Terraform
-    runs-on: ubuntu-latest
+  #     - name: Get EC2 Public IP
+  #       id: get_ip
+  #       run: |
+  #         echo "ec2_ip=$(terraform output -raw ec2_public_ip)" >> $GITHUB_OUTPUT
+  #       working-directory: ./Terraform
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
+  # Ansible:
+  #   name: Configure EC2 with Ansible
+  #   needs: Terraform
+  #   runs-on: ubuntu-latest
 
-      - name: Install Ansible
-        uses: rishabhc32/install-ansible@v1.2.2
-        with:
-          python-version: "3.12"
-          ansible-package: "ansible==12.0.0"
+  #   steps:
+  #     - name: Checkout
+  #       uses: actions/checkout@v7.0.1
 
-      - name: Configure SSH
-        run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.EC2_PRIVATE_KEY }}" > ~/.ssh/ec2-key
-          chmod 600 ~/.ssh/ec2-key
+  #     - name: Install Ansible
+  #       uses: rishabhc32/install-ansible@v1.2.2
+  #       with:
+  #         python-version: "3.12"
+  #         ansible-package: "ansible==12.0.0"
 
-      - name: Create Ansible Inventory
-        run: |
-          echo "[cribl_servers]" > Ansible/inventory.ini
-          echo "ec2 ansible_host=${{ needs.Terraform.outputs.ec2_ip }} ansible_user=ubuntu" >> Ansible/inventory.ini
+  #     - name: Configure SSH
+  #       run: |
+  #         mkdir -p ~/.ssh
+  #         echo "${{ secrets.EC2_PRIVATE_KEY }}" > ~/.ssh/ec2-key
+  #         chmod 600 ~/.ssh/ec2-key
 
-      - name: Wait for EC2 SSH
-        run: |
-          for i in {1..30}; do
-            if ssh -i ~/.ssh/ec2-key \
-              -o StrictHostKeyChecking=no \
-              -o ConnectTimeout=5 \
-              ubuntu@${{ needs.Terraform.outputs.ec2_ip }} "echo SSH ready"; then
-              exit 0
-            fi
-            echo "Waiting for EC2..."
-            sleep 10
-          done
-          echo "EC2 SSH connection failed"
-          exit 1
+  #     - name: Create Ansible Inventory
+  #       run: |
+  #         echo "[cribl_servers]" > Ansible/inventory.ini
+  #         echo "ec2 ansible_host=${{ needs.Terraform.outputs.ec2_ip }} ansible_user=ubuntu" >> Ansible/inventory.ini
 
-      - name: Run Ansible
-        run: |
-          ansible-playbook \
-            -i Ansible/inventory.ini \
-            Ansible/install-cribl.yml \
-            --private-key ~/.ssh/ec2-key \
-            -e "ansible_ssh_common_args='-o StrictHostKeyChecking=no'"
+  #     - name: Wait for EC2 SSH
+  #       run: |
+  #         for i in {1..30}; do
+  #           if ssh -i ~/.ssh/ec2-key \
+  #             -o StrictHostKeyChecking=no \
+  #             -o ConnectTimeout=5 \
+  #             ubuntu@${{ needs.Terraform.outputs.ec2_ip }} "echo SSH ready"; then
+  #             exit 0
+  #           fi
+  #           echo "Waiting for EC2..."
+  #           sleep 10
+  #         done
+  #         echo "EC2 SSH connection failed"
+  #         exit 1
+
+  #     - name: Run Ansible
+  #       run: |
+  #         ansible-playbook \
+  #           -i Ansible/inventory.ini \
+  #           Ansible/install-cribl.yml \
+  #           --private-key ~/.ssh/ec2-key \
+  #           -e "ansible_ssh_common_args='-o StrictHostKeyChecking=no'"
       
         
